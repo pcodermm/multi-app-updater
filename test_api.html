@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-App Updater API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        .method {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .url {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 8px;
+            border-radius: 4px;
+            display: block;
+            margin: 10px 0;
+        }
+        .test-form {
+            margin: 15px 0;
+        }
+        .test-form input, .test-form button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .test-form button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .test-form button:hover {
+            background: #218838;
+        }
+        .response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .success {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Multi-App Updater Platform - API Test</h1>
+    
+    <div class="container">
+        <h2>API Endpoints</h2>
+        
+        <div class="endpoint">
+            <span class="method">POST</span>
+            <strong>Self-Update Check</strong>
+            <div class="url">/api/update/self-update</div>
+            <p>Check if an app needs an update by providing package name and current version code.</p>
+            
+            <div class="test-form">
+                <input type="text" id="packageName" placeholder="Package Name (e.g., com.example.androidapp)" value="com.example.androidapp">
+                <input type="number" id="versionCode" placeholder="Version Code (e.g., 100)" value="100">
+                <button onclick="testSelfUpdate()">Test Self-Update</button>
+            </div>
+            
+            <div id="selfUpdateResponse" class="response" style="display: none;"></div>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method">GET</span>
+            <strong>App Information</strong>
+            <div class="url">/api/update/app-info?package_name={package_name}</div>
+            <p>Get detailed information about an app including specifications.</p>
+            
+            <div class="test-form">
+                <input type="text" id="appInfoPackage" placeholder="Package Name" value="com.example.androidapp">
+                <button onclick="testAppInfo()">Test App Info</button>
+            </div>
+            
+            <div id="appInfoResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Sample Data Available</h2>
+        <p>The platform comes with sample apps for testing:</p>
+        <ul>
+            <li><strong>Android App:</strong> com.example.androidapp (Version 2.1.0, Code 210)</li>
+            <li><strong>iOS App:</strong> com.example.iosapp (Version 1.5.2, Code 152)</li>
+            <li><strong>Web App:</strong> com.example.webapp (Version 3.0.1, Code 301)</li>
+        </ul>
+        <p>Try testing with different version codes to see update responses!</p>
+    </div>
+
+    <script>
+        const baseUrl = window.location.origin;
+        
+        async function testSelfUpdate() {
+            const packageName = document.getElementById('packageName').value;
+            const versionCode = document.getElementById('versionCode').value;
+            const responseDiv = document.getElementById('selfUpdateResponse');
+            
+            if (!packageName || !versionCode) {
+                alert('Please fill in both fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${baseUrl}/api/update/self-update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        package_name: packageName,
+                        version_code: parseInt(versionCode)
+                    })
+                });
+                
+                const data = await response.json();
+                responseDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    responseDiv.innerHTML = `<span class="success">✅ Success (${response.status})</span>\n\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    responseDiv.innerHTML = `<span class="error">❌ Error (${response.status})</span>\n\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                responseDiv.style.display = 'block';
+                responseDiv.innerHTML = `<span class="error">❌ Network Error</span>\n\n${error.message}`;
+            }
+        }
+        
+        async function testAppInfo() {
+            const packageName = document.getElementById('appInfoPackage').value;
+            const responseDiv = document.getElementById('appInfoResponse');
+            
+            if (!packageName) {
+                alert('Please enter a package name');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${baseUrl}/api/update/app-info?package_name=${encodeURIComponent(packageName)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                responseDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    responseDiv.innerHTML = `<span class="success">✅ Success (${response.status})</span>\n\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    responseDiv.innerHTML = `<span class="error">❌ Error (${response.status})</span>\n\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                responseDiv.style.display = 'block';
+                responseDiv.innerHTML = `<span class="error">❌ Network Error</span>\n\n${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
